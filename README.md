@@ -3,6 +3,9 @@
 A payments ledger with double-entry bookkeeping, exactly-once transfers, a settlement queue, reconciliation against a bank statement, metrics, and a load test whose numbers are below.
 
 **Live demo:** https://ledger-tcwn.onrender.com
+
+**First load:** free hosting sleeps after a quiet spell, so the first visit can take up to a minute. After that it is quick.
+
 **Code:** https://github.com/AkankshaBahe/ledger
 
 ## What it does
@@ -94,7 +97,6 @@ the same code answers in about 40ms per transfer locally, and the free instance
 saturates somewhere above two transfers a second. What matters for the demo is
 the first block: 200 simultaneous attempts with one idempotency key produced one
 transfer, and the balance proves it.
-
 
 ## Running it
 
