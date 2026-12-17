@@ -2,9 +2,11 @@ spring:
   application:
     name: ledger
   datasource:
-    # One connection string carries host, database and credentials, which is how
-    # hosts hand a database to an app. Local default: a Postgres on this machine.
-    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/ledger?user=ledger&password=ledger}
+    # Host, database and credentials come from the environment; the local default
+    # is a Postgres on this machine.
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/ledger}
+    username: ${DATABASE_USER:ledger}
+    password: ${DATABASE_PASSWORD:ledger}
     hikari:
       maximum-pool-size: ${DB_POOL_SIZE:10}
   jpa:
