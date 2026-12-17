@@ -71,9 +71,30 @@ The suite starts a real PostgreSQL (embedded, downloaded by the build) rather th
 
 `loadtest/transfers.js` (k6): a constant arrival rate of new transfers, each with its own key. `loadtest/idempotency.js`: 200 requests with the *same* key from 50 virtual users, which must create exactly one transfer.
 
+Both scripts were run against the live demo (Render free tier, one 0.1 CPU
+instance, PostgreSQL on Neon in another region) on 17 Dec 2026.
+
 ```
-Numbers to follow once the load test runs against the live instance.
+idempotency.js  50 VUs, 200 requests, one shared key
+  200/200 answered, 0 failures
+  exactly one transfer created; source balance 75000 after 200 sends (expected 75000)
+  p50 2.5s   p95 7.3s   max 8.8s
+
+transfers.js    2 new transfers/second for 40s
+  87 requests, 0 failures
+  p50 815ms  p95 971ms  max 1.03s
+
+transfers.js    8 new transfers/second for 45s (beyond what the free instance holds)
+  196 requests, 12 timeouts, 123 iterations dropped
+  p50 25.9s  p95 46.5s
 ```
+
+Read those numbers as the shape of the free tier, not the shape of the service:
+the same code answers in about 40ms per transfer locally, and the free instance
+saturates somewhere above two transfers a second. What matters for the demo is
+the first block: 200 simultaneous attempts with one idempotency key produced one
+transfer, and the balance proves it.
+
 
 ## Running it
 

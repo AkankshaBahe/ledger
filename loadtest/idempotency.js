@@ -25,10 +25,10 @@ export const options = {
   },
 };
 
-function createAccount(name) {
+function createAccount(name, overdraft = false) {
   const response = http.post(
     `${BASE_URL}/api/accounts`,
-    JSON.stringify({ name, kind: 'ASSET', currency: 'INR', overdraftAllowed: false }),
+    JSON.stringify({ name, kind: 'ASSET', currency: 'INR', overdraftAllowed: overdraft }),
     { headers: { 'Content-Type': 'application/json' } },
   );
   return response.json('id');
@@ -37,7 +37,7 @@ function createAccount(name) {
 export function setup() {
   const source = createAccount(`idem-source-${Date.now()}`);
   const destination = createAccount(`idem-destination-${Date.now()}`);
-  const opening = createAccount(`idem-opening-${Date.now()}`);
+  const opening = createAccount(`idem-opening-${Date.now()}`, true);
   http.post(
     `${BASE_URL}/api/transfers`,
     JSON.stringify({ sourceAccountId: opening, destinationAccountId: source, amountMinor: 100000, currency: 'INR' }),
