@@ -32,6 +32,22 @@ public class IdempotencyCache {
 
     public IdempotencyCache(StringRedisTemplate redis) {
         this.redis = redis;
+        probe();
+    }
+
+    /**
+     * Ask Redis whether it is actually there before reporting a mode, so
+     * /api/health describes the cache in use rather than the one we hoped for.
+     */
+    private void probe() {
+        try {
+            redis.execute((org.springframework.data.redis.core.RedisCallback<String>) connection ->
+                    connection.ping());
+            redisUsable = true;
+        } catch (RuntimeException unreachable) {
+            redisUsable = false;
+            log.info("No Redis at startup, using the in-process idempotency cache: {}", unreachable.getMessage());
+        }
     }
 
     public Optional<String> lookup(String key) {
