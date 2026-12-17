@@ -1,0 +1,56 @@
+spring:
+  application:
+    name: ledger
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/ledger}
+    username: ${DATABASE_USER:ledger}
+    password: ${DATABASE_PASSWORD:ledger}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+  data:
+    redis:
+      # Optional: when no Redis is reachable the idempotency cache and the rate
+      # limiter fall back to an in-process implementation, and /api/health says so.
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 500ms
+
+server:
+  port: ${PORT:8080}
+  tomcat:
+    threads:
+      max: ${TOMCAT_THREADS:200}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: ledger
+
+ledger:
+  settlement:
+    batch-size: ${SETTLEMENT_BATCH:25}
+    max-attempts: ${SETTLEMENT_MAX_ATTEMPTS:5}
+    poll-interval-ms: ${SETTLEMENT_POLL_MS:500}
+    # A deliberately flaky settlement, so retries and the dead-letter path are
+    # visible in the demo instead of being theoretical.
+    failure-rate: ${SETTLEMENT_FAILURE_RATE:0.05}
+  rate-limit:
+    requests-per-minute: ${RATE_LIMIT_PER_MINUTE:600}
+  seed-demo-data: ${SEED_DEMO_DATA:true}

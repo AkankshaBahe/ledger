@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ledger — operations console</title>
+    <meta name="description" content="A double-entry payments ledger: idempotent transfers, a settlement queue, reconciliation and metrics." />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div>
+        <h1>Ledger</h1>
+        <p class="sub">Double-entry transfers, idempotent by key, settled by a worker, reconciled against a statement.</p>
+      </div>
+      <div class="pills" id="pills"></div>
+    </header>
+
+    <main>
+      <section class="card">
+        <h2>Send a transfer</h2>
+        <form id="transfer-form" class="grid">
+          <label>From <select id="source"></select></label>
+          <label>To <select id="destination"></select></label>
+          <label>Amount (₹) <input id="amount" type="number" min="1" step="1" value="250" /></label>
+          <label>Idempotency key <input id="key" /></label>
+          <div class="actions">
+            <button type="submit">Send</button>
+            <button type="button" id="resend" class="ghost">Send the same request again</button>
+            <button type="button" id="newkey" class="ghost">New key</button>
+          </div>
+        </form>
+        <p class="hint">Sending the same request twice returns the original transfer and moves no money. Watch the id come back identical.</p>
+        <pre id="transfer-result" class="result" hidden></pre>
+      </section>
+
+      <section class="card">
+        <h2>Accounts</h2>
+        <table id="accounts"><thead><tr><th>Name</th><th>Kind</th><th class="right">Balance</th></tr></thead><tbody></tbody></table>
+      </section>
+
+      <section class="card">
+        <h2>Recent transfers</h2>
+        <table id="transfers"><thead><tr><th>When</th><th>From → To</th><th class="right">Amount</th><th>Status</th></tr></thead><tbody></tbody></table>
+      </section>
+
+      <section class="card">
+        <h2>Reconcile a statement</h2>
+        <p class="hint">CSV with <code>date,reference,amount_minor</code>. The reference is the transfer id or its first eight characters.</p>
+        <form id="recon-form" class="grid">
+          <label>Account <select id="recon-account"></select></label>
+          <label>Statement file <input id="recon-file" type="file" accept=".csv,text/csv" /></label>
+          <div class="actions"><button type="submit">Reconcile</button></div>
+        </form>
+        <div id="recon-result" hidden></div>
+      </section>
+    </main>
+
+    <footer>
+      <span id="engine">loading…</span>
+      <a href="/actuator/prometheus">metrics</a>
+      <a href="/api/ops/summary">ops summary</a>
+    </footer>
+    <script src="/app.js"></script>
+  </body>
+</html>
