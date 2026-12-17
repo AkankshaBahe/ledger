@@ -25,6 +25,23 @@ public class RateLimiter {
 
     public RateLimiter(StringRedisTemplate redis) {
         this.redis = redis;
+        probe();
+    }
+
+    /**
+     * Ask Redis whether it is actually there before reporting a mode. Without
+     * this, /api/health claims "redis" until the first request fails, which is
+     * untrue on a deployment that has no Redis at all.
+     */
+    private void probe() {
+        try {
+            redis.execute((org.springframework.data.redis.core.RedisCallback<String>) connection ->
+                    connection.ping());
+            redisUsable = true;
+        } catch (RuntimeException unreachable) {
+            redisUsable = false;
+            log.info("No Redis at startup, using the in-process rate limiter: {}", unreachable.getMessage());
+        }
     }
 
     public long increment(String client) {
